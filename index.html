@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>md-deck — 零後端純靜態 Markdown 簡報</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="stylesheet" href="https://esm.sh/highlight.js@11/styles/github-dark.min.css" />
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./themes/default.css" />
+  <link rel="stylesheet" href="./themes/dark.css" />
+  <link rel="stylesheet" href="./themes/minimal.css" />
+  <link rel="stylesheet" href="./themes/academic.css" />
+</head>
+<body>
+  <!-- Top Toolbar -->
+  <header class="toolbar">
+    <div class="toolbar-group">
+      <div class="brand">
+        <span>md-deck</span>
+        <span class="brand-badge">STATIC</span>
+      </div>
+
+      <button class="btn" id="btn-open-file" title="開啟單一 .md 檔案">
+        <span>開啟檔案</span>
+      </button>
+      <button class="btn" id="btn-open-folder" title="開啟資料夾（含本地圖片與 Obsidian WikiLink）">
+        <span>開啟資料夾</span>
+      </button>
+      <button class="btn" id="btn-save-sync" style="display: none;" title="儲存回本地檔案 (File System Access API)">
+        <span>存檔同步</span>
+      </button>
+      <span class="status-pill hide-sm" id="file-status">demo.md</span>
+    </div>
+
+    <div class="toolbar-group">
+      <select class="select-control" id="deck-select" title="選擇目錄簡報" style="max-width: 180px;">
+        <option value="">載入簡報目錄中...</option>
+      </select>
+
+      <select class="select-control" id="theme-select" title="切換簡報主題">
+        <option value="default">Default 主題</option>
+        <option value="dark">Dark 主題</option>
+        <option value="minimal">Minimal 主題</option>
+        <option value="academic">Academic 主題</option>
+      </select>
+
+      <button class="btn hide-sm" id="btn-toggle-editor" title="顯示 / 隱藏編輯器">
+        <span>隱藏編輯器</span>
+      </button>
+      <button class="btn hide-sm" id="btn-overview" title="投影片總覽 (G)">
+        <span>總覽</span>
+      </button>
+      <button class="btn hide-sm" id="btn-presenter" title="開啟雙螢幕講者視圖 (P)">
+        <span>講者視圖</span>
+      </button>
+
+      <div class="dropdown" id="export-dropdown">
+        <button class="btn" id="btn-export-menu">
+          <span>匯出 / 更多 ▾</span>
+        </button>
+        <div class="dropdown-menu">
+          <button class="dropdown-item" id="btn-export-html">
+            <span>匯出單一 HTML 檔</span>
+            <kbd>離線</kbd>
+          </button>
+          <button class="dropdown-item" id="btn-print-pdf">
+            <span>列印 / 匯出 PDF</span>
+            <kbd>Print</kbd>
+          </button>
+          <button class="dropdown-item" id="btn-toggle-pagenum">
+            <span>切換顯示頁碼</span>
+            <kbd>#</kbd>
+          </button>
+          <button class="dropdown-item" id="btn-reset-demo">
+            <span>載入預設範例 (demo.md)</span>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-present" title="全螢幕簡報 (F5 / F)">
+        <span>▶ 播放簡報</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="file-input" accept=".md,.markdown,.txt" hidden />
+  <input type="file" id="folder-input" webkitdirectory multiple hidden />
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left: Live Markdown Editor -->
+    <section class="editor-pane" id="editor-pane">
+      <div class="editor-header">
+        <span>Markdown 編輯區（支援 --- 分頁、YAML Frontmatter、![[image.png]]）</span>
+        <span id="slide-count-info">0 頁</span>
+      </div>
+      <textarea
+        id="md-editor"
+        class="editor-textarea"
+        spellcheck="false"
+        placeholder="在此輸入 Markdown，或拖曳 .md 檔案 / 資料夾至此處..."
+      ></textarea>
+    </section>
+
+    <!-- Right: Scaled Presentation Stage -->
+    <section class="stage-pane" id="stage-pane">
+      <div class="stage-wrapper" id="stage-wrapper">
+        <div class="stage deck-theme-default" id="stage">
+          <div class="slide-viewport" id="slide-viewport"></div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="page-number-badge" id="page-number-badge">1 / 1</div>
+
+        <div class="stage-controls" id="stage-controls">
+          <button class="stage-ctrl-btn" id="ctrl-prev" title="上一頁 (←)">◀</button>
+          <button class="stage-ctrl-btn" id="ctrl-next" title="下一頁 (→)">▶</button>
+          <button class="stage-ctrl-btn" id="ctrl-overview" title="總覽 (G)">⊞</button>
+          <button class="stage-ctrl-btn" id="ctrl-blackout" title="黑屏遮罩 (B / .)">■</button>
+          <button class="stage-ctrl-btn" id="ctrl-presenter" title="講者視圖 (P)">◫</button>
+          <button class="stage-ctrl-btn" id="ctrl-fullscreen" title="全螢幕 (F / F5)">⛶</button>
+        </div>
+
+        <div class="blackout-overlay" id="blackout-overlay"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Drag & Drop Overlay -->
+  <div class="drop-overlay" id="drop-overlay">
+    <div>放開以載入 .md 檔案或簡報資料夾</div>
+  </div>
+
+  <!-- Overview Grid Modal -->
+  <div class="overview-modal" id="overview-modal">
+    <div class="overview-header">
+      <h2>投影片總覽（點擊跳頁 / 按 Esc 或 G 關閉）</h2>
+      <button class="btn" id="btn-close-overview">關閉 (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overview-grid"></div>
+  </div>
+
+  <!-- Print / PDF Container -->
+  <div class="print-container" id="print-container"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

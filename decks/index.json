@@ -1,0 +1,7 @@
+[
+  {
+    "id": "demo",
+    "title": "md-deck 簡報系統範例",
+    "entry": "./decks/demo/slides.md"
+  }
+]

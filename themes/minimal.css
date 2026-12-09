@@ -1,0 +1,23 @@
+/* Minimal Theme - Editorial Swiss typography */
+.deck-theme-minimal {
+  --slide-bg: #fafaf9;
+  --slide-fg: #292524;
+  --slide-heading: #1c1917;
+  --slide-muted: #78716c;
+  --slide-accent: #ea580c;
+  --slide-accent-soft: #fff7ed;
+  --slide-border: #e7e5e4;
+  --slide-code-bg: #1c1917;
+  --slide-code-fg: #f5f5f4;
+  --slide-inline-code-bg: #f5f5f4;
+  --slide-inline-code-fg: #c2410c;
+  --slide-quote-bg: #f5f5f4;
+  --slide-font: 'Helvetica Neue', Arial, 'Noto Sans TC', sans-serif;
+  --slide-mono: 'SFMono-Regular', Consolas, monospace;
+}
+
+.deck-theme-minimal .slide-content h1,
+.deck-theme-minimal .slide-content h2 {
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}

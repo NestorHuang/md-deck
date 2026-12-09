@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>講者視圖 — md-deck</title>
+  <link rel="stylesheet" href="https://esm.sh/highlight.js@11/styles/github-dark.min.css" />
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./themes/default.css" />
+  <link rel="stylesheet" href="./themes/dark.css" />
+  <link rel="stylesheet" href="./themes/minimal.css" />
+  <link rel="stylesheet" href="./themes/academic.css" />
+  <style>
+    body {
+      background: #0b1120;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .pv-header {
+      height: 48px;
+      padding: 0 16px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .pv-timer-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .pv-timer {
+      font-size: 20px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .pv-main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+      padding: 14px;
+      min-height: 0;
+    }
+    .pv-card {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .pv-card-current {
+      grid-row: 1 / 3;
+    }
+    .pv-card-title {
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      background: rgba(30, 41, 59, 0.6);
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+    }
+    .pv-stage-box {
+      flex: 1;
+      position: relative;
+      background: #000;
+      overflow: hidden;
+    }
+    .pv-stage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--stage-w);
+      height: var(--stage-h);
+      transform-origin: center center;
+      background: var(--slide-bg, #ffffff);
+      color: var(--slide-fg, #1e293b);
+      font-family: var(--slide-font, sans-serif);
+      overflow: hidden;
+    }
+    .pv-notes {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      font-size: 17px;
+      line-height: 1.65;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+    .pv-notes-empty {
+      color: #64748b;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <header class="pv-header">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <strong>md-deck 講者視圖</strong>
+      <span id="pv-page" style="color:#94a3b8;">1 / 1</span>
+      <span id="pv-blackout-badge" style="display:none;background:#ef4444;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;">黑屏中</span>
+    </div>
+
+    <div class="pv-timer-group">
+      <span id="pv-clock" style="color:#94a3b8;">--:--</span>
+      <span class="pv-timer" id="pv-timer">00:00</span>
+      <button class="btn" id="pv-timer-toggle">暫停</button>
+      <button class="btn" id="pv-timer-reset">歸零</button>
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <button class="btn" id="pv-prev">◀ 上一頁</button>
+      <button class="btn btn-primary" id="pv-next">下一頁 ▶</button>
+      <button class="btn" id="pv-blackout">黑屏 (B)</button>
+    </div>
+  </header>
+
+  <main class="pv-main">
+    <section class="pv-card pv-card-current">
+      <div class="pv-card-title">
+        <span>目前投影片</span>
+        <span id="pv-deck-title"></span>
+      </div>
+      <div class="pv-stage-box" id="pv-current-box">
+        <div class="pv-stage deck-theme-default" id="pv-current-stage"></div>
+      </div>
+    </section>
+
+    <section class="pv-card">
+      <div class="pv-card-title"><span>下一頁預覽</span></div>
+      <div class="pv-stage-box" id="pv-next-box">
+        <div class="pv-stage deck-theme-default" id="pv-next-stage"></div>
+      </div>
+    </section>
+
+    <section class="pv-card">
+      <div class="pv-card-title"><span>講者備忘錄 (Notes)</span></div>
+      <div class="pv-notes" id="pv-notes">
+        <span class="pv-notes-empty">（本頁無講者備忘錄）</span>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    const channel = new BroadcastChannel('md-deck-sync');
+    const currentBox = document.getElementById('pv-current-box');
+    const currentStage = document.getElementById('pv-current-stage');
+    const nextBox = document.getElementById('pv-next-box');
+    const nextStage = document.getElementById('pv-next-stage');
+    const notesEl = document.getElementById('pv-notes');
+    const pageEl = document.getElementById('pv-page');
+    const titleEl = document.getElementById('pv-deck-title');
+    const blackoutBadge = document.getElementById('pv-blackout-badge');
+
+    let logicalW = 1920;
+    let logicalH = 1080;
+
+    function fitStage(box, stage) {
+      const rect = box.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const scale = Math.min(rect.width / logicalW, rect.height / logicalH);
+      stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    }
+
+    function fitAll() {
+      fitStage(currentBox, currentStage);
+      fitStage(nextBox, nextStage);
+    }
+
+    new ResizeObserver(fitAll).observe(currentBox);
+    new ResizeObserver(fitAll).observe(nextBox);
+    window.addEventListener('resize', fitAll);
+
+    channel.addEventListener('message', (e) => {
+      const data = e.data;
+      if (!data || data.type !== 'STATE') return;
+
+      const ratioMap = { '16:9': [1920, 1080], '16:10': [1920, 1200], '4:3': [1600, 1200] };
+      [logicalW, logicalH] = ratioMap[data.ratio] || [1920, 1080];
+      document.documentElement.style.setProperty('--stage-w', `${logicalW}px`);
+      document.documentElement.style.setProperty('--stage-h', `${logicalH}px`);
+
+      const themeClass = `pv-stage deck-theme-${data.theme || 'default'}`;
+      currentStage.className = themeClass;
+      nextStage.className = themeClass;
+
+      currentStage.innerHTML = `<div class="slide-content">${data.currentHtml || ''}</div>`;
+      nextStage.innerHTML = data.nextHtml
+        ? `<div class="slide-content">${data.nextHtml}</div>`
+        : `<div class="slide-content" style="align-items:center;color:var(--slide-muted);">（已到最後一頁）</div>`;
+
+      if (data.notes && data.notes.trim()) {
+        notesEl.textContent = data.notes;
+      } else {
+        notesEl.innerHTML = '<span class="pv-notes-empty">（本頁無講者備忘錄）</span>';
+      }
+
+      pageEl.textContent = `${data.currentIndex + 1} / ${data.total}`;
+      titleEl.textContent = data.title || '';
+      blackoutBadge.style.display = data.blackout ? 'inline-block' : 'none';
+      fitAll();
+    });
+
+    // Controls
+    document.getElementById('pv-prev').addEventListener('click', () => {
+      channel.postMessage({ type: 'CMD', action: 'prev' });
+    });
+    document.getElementById('pv-next').addEventListener('click', () => {
+      channel.postMessage({ type: 'CMD', action: 'next' });
+    });
+    document.getElementById('pv-blackout').addEventListener('click', () => {
+      channel.postMessage({ type: 'CMD', action: 'blackout' });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) {
+        e.preventDefault();
+        channel.postMessage({ type: 'CMD', action: 'next' });
+      } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) {
+        e.preventDefault();
+        channel.postMessage({ type: 'CMD', action: 'prev' });
+      } else if (e.key === 'b' || e.key === 'B' || e.key === '.') {
+        e.preventDefault();
+        channel.postMessage({ type: 'CMD', action: 'blackout' });
+      }
+    });
+
+    // Timer & Clock
+    let elapsedSec = 0;
+    let running = true;
+    const timerEl = document.getElementById('pv-timer');
+    const clockEl = document.getElementById('pv-clock');
+    const toggleBtn = document.getElementById('pv-timer-toggle');
+
+    function updateClockAndTimer() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+      if (running) {
+        elapsedSec++;
+        const m = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+        const s = String(elapsedSec % 60).padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+      }
+    }
+    setInterval(updateClockAndTimer, 1000);
+    updateClockAndTimer();
+
+    toggleBtn.addEventListener('click', () => {
+      running = !running;
+      toggleBtn.textContent = running ? '暫停' : '繼續';
+    });
+    document.getElementById('pv-timer-reset').addEventListener('click', () => {
+      elapsedSec = 0;
+      timerEl.textContent = '00:00';
+    });
+
+    // Request initial state
+    channel.postMessage({ type: 'READY' });
+  </script>
+</body>
+</html>

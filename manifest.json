@@ -1,0 +1,9 @@
+{
+  "name": "md-deck",
+  "short_name": "md-deck",
+  "description": "100% Client-side static Markdown presentation tool",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a"
+}

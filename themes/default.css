@@ -1,0 +1,17 @@
+/* Default Theme - Clean, modern presentation aesthetic */
+.deck-theme-default {
+  --slide-bg: #ffffff;
+  --slide-fg: #1e293b;
+  --slide-heading: #0f172a;
+  --slide-muted: #64748b;
+  --slide-accent: #2563eb;
+  --slide-accent-soft: #eff6ff;
+  --slide-border: #e2e8f0;
+  --slide-code-bg: #0f172a;
+  --slide-code-fg: #e2e8f0;
+  --slide-inline-code-bg: #f1f5f9;
+  --slide-inline-code-fg: #0f172a;
+  --slide-quote-bg: #f8fafc;
+  --slide-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif;
+  --slide-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+}

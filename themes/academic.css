@@ -1,0 +1,22 @@
+/* Academic Theme - Classic serif & structured lecture style */
+.deck-theme-academic {
+  --slide-bg: #fffdf9;
+  --slide-fg: #1f2937;
+  --slide-heading: #1e3a5f;
+  --slide-muted: #4b5563;
+  --slide-accent: #1e3a5f;
+  --slide-accent-soft: #f0f4f8;
+  --slide-border: #cbd5e1;
+  --slide-code-bg: #1e293b;
+  --slide-code-fg: #f8fafc;
+  --slide-inline-code-bg: #f1f5f9;
+  --slide-inline-code-fg: #1e3a5f;
+  --slide-quote-bg: #f8fafc;
+  --slide-font: 'Georgia', 'Times New Roman', 'Noto Serif TC', serif;
+  --slide-mono: 'JetBrains Mono', Consolas, monospace;
+}
+
+.deck-theme-academic .slide-content h1 {
+  border-bottom: 4px solid var(--slide-accent);
+  padding-bottom: 0.35em;
+}

@@ -1,0 +1,752 @@
+/* ==========================================================================
+   md-deck Base Stylesheet
+   ========================================================================== */
+
+:root {
+  --ui-bg: #0f172a;
+  --ui-surface: #1e293b;
+  --ui-surface-hover: #334155;
+  --ui-border: #334155;
+  --ui-text: #f1f5f9;
+  --ui-text-muted: #94a3b8;
+  --ui-accent: #38bdf8;
+  --ui-accent-hover: #0ea5e9;
+  --ui-danger: #ef4444;
+  --stage-w: 1920px;
+  --stage-h: 1080px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans TC', sans-serif;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Top Toolbar
+   ========================================================================== */
+
+.toolbar {
+  height: 52px;
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  gap: 10px;
+  z-index: 20;
+  user-select: none;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  color: var(--ui-text);
+  margin-right: 6px;
+  white-space: nowrap;
+}
+
+.brand-badge {
+  background: var(--ui-accent);
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ui-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn:hover {
+  background: var(--ui-surface-hover);
+  border-color: #475569;
+}
+
+.btn-primary {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: var(--ui-accent-hover);
+  border-color: var(--ui-accent-hover);
+}
+
+.btn-icon {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+
+.select-control {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.status-pill {
+  font-size: 12px;
+  color: var(--ui-text-muted);
+  padding: 0 8px;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Dropdown menu for Export / More */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 210px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  padding: 6px;
+  z-index: 100;
+}
+
+.dropdown.open .dropdown-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  color: var(--ui-text);
+  font-size: 13px;
+  text-align: left;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background: var(--ui-surface-hover);
+}
+
+.dropdown-item kbd {
+  font-size: 11px;
+  color: var(--ui-text-muted);
+  background: var(--ui-bg);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+/* ==========================================================================
+   Main Workspace (Split Editor + Stage)
+   ========================================================================== */
+
+.workspace {
+  display: flex;
+  height: calc(100vh - 52px);
+  width: 100vw;
+  position: relative;
+}
+
+.editor-pane {
+  width: 42%;
+  min-width: 280px;
+  max-width: 70%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--ui-border);
+  background: #0b1120;
+  position: relative;
+}
+
+.editor-header {
+  height: 36px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ui-text-muted);
+  border-bottom: 1px solid var(--ui-border);
+  background: rgba(30, 41, 59, 0.5);
+}
+
+.editor-textarea {
+  flex: 1;
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 16px;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.drop-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.85);
+  border: 3px dashed var(--ui-accent);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ui-accent);
+  pointer-events: none;
+}
+
+.drop-overlay.active {
+  display: flex;
+}
+
+/* ==========================================================================
+   Presentation Stage & Scaling
+   ========================================================================== */
+
+.stage-pane {
+  flex: 1;
+  height: 100%;
+  position: relative;
+  background: #020617;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000000;
+}
+
+.stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform-origin: center center;
+  transform: translate(-50%, -50%) scale(0.5);
+  background: var(--slide-bg, #ffffff);
+  color: var(--slide-fg, #1e293b);
+  font-family: var(--slide-font, sans-serif);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+/* Slide Rendering */
+.slide-viewport {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.slide-content {
+  width: 100%;
+  height: 100%;
+  padding: 84px 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 38px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+/* Transitions */
+.slide-content.transition-fade {
+  animation: mdDeckFade 0.28s ease-out;
+}
+
+.slide-content.transition-slide {
+  animation: mdDeckSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mdDeckFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mdDeckSlide {
+  from { opacity: 0; transform: translateX(48px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Slide Typography */
+.slide-content > *:first-child {
+  margin-top: 0;
+}
+
+.slide-content > *:last-child {
+  margin-bottom: 0;
+}
+
+.slide-content h1 {
+  font-size: 2.35em;
+  line-height: 1.15;
+  color: var(--slide-heading);
+  margin: 0 0 0.45em 0;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.slide-content h2 {
+  font-size: 1.65em;
+  line-height: 1.2;
+  color: var(--slide-heading);
+  margin: 0 0 0.45em 0;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.slide-content h3 {
+  font-size: 1.25em;
+  color: var(--slide-accent);
+  margin: 0 0 0.4em 0;
+  font-weight: 600;
+}
+
+.slide-content p {
+  margin: 0 0 0.65em 0;
+}
+
+.slide-content ul,
+.slide-content ol {
+  margin: 0 0 0.7em 0;
+  padding-left: 1.35em;
+}
+
+.slide-content li {
+  margin-bottom: 0.32em;
+}
+
+.slide-content li > ul,
+.slide-content li > ol {
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
+}
+
+.slide-content a {
+  color: var(--slide-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.slide-content strong {
+  color: var(--slide-heading);
+  font-weight: 700;
+}
+
+.slide-content blockquote {
+  margin: 0.6em 0;
+  padding: 0.6em 1em;
+  border-left: 8px solid var(--slide-accent);
+  background: var(--slide-quote-bg);
+  border-radius: 0 10px 10px 0;
+  color: var(--slide-muted);
+  font-style: italic;
+}
+
+.slide-content code {
+  font-family: var(--slide-mono, monospace);
+  font-size: 0.82em;
+  background: var(--slide-inline-code-bg);
+  color: var(--slide-inline-code-fg);
+  padding: 0.12em 0.38em;
+  border-radius: 6px;
+}
+
+.slide-content pre {
+  margin: 0.6em 0;
+  padding: 28px 34px;
+  background: var(--slide-code-bg);
+  color: var(--slide-code-fg);
+  border-radius: 14px;
+  overflow: hidden;
+  font-size: 0.72em;
+  line-height: 1.48;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.slide-content pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: 1em;
+}
+
+.slide-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.6em 0;
+  font-size: 0.84em;
+}
+
+.slide-content th,
+.slide-content td {
+  border: 2px solid var(--slide-border);
+  padding: 16px 22px;
+  text-align: left;
+}
+
+.slide-content th {
+  background: var(--slide-accent-soft);
+  color: var(--slide-heading);
+  font-weight: 700;
+}
+
+.slide-content img {
+  max-width: 100%;
+  max-height: 680px;
+  object-fit: contain;
+  border-radius: 12px;
+  align-self: center;
+  margin: 0.35em auto;
+  display: block;
+}
+
+.slide-content hr {
+  border: none;
+  border-top: 2px solid var(--slide-border);
+  margin: 0.8em 0;
+}
+
+/* ==========================================================================
+   Stage HUD: Progress Bar, Page Number, Floating Controls, Blackout
+   ========================================================================== */
+
+.progress-track {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  z-index: 15;
+  pointer-events: none;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--ui-accent);
+  transition: width 0.22s ease-out;
+}
+
+.page-number-badge {
+  position: absolute;
+  bottom: 16px;
+  right: 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(6px);
+  padding: 4px 11px;
+  border-radius: 999px;
+  z-index: 16;
+  user-select: none;
+  pointer-events: none;
+}
+
+.page-number-badge.hidden {
+  display: none;
+}
+
+.stage-controls {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  z-index: 18;
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.stage-controls.idle-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(8px);
+}
+
+.stage-ctrl-btn {
+  background: transparent;
+  border: none;
+  color: #f1f5f9;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.blackout-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  z-index: 30;
+  cursor: none;
+}
+
+.blackout-overlay.active {
+  display: block;
+}
+
+/* Present Mode (Hide toolbar & editor) */
+body.present-mode .toolbar,
+body.present-mode .editor-pane {
+  display: none;
+}
+
+body.present-mode .workspace {
+  height: 100vh;
+}
+
+body.present-mode.cursor-hidden .stage-wrapper {
+  cursor: none;
+}
+
+/* ==========================================================================
+   Overview Grid Modal (G)
+   ========================================================================== */
+
+.overview-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.94);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  flex-direction: column;
+  padding: 24px 32px;
+}
+
+.overview-modal.open {
+  display: flex;
+}
+
+.overview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.overview-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.overview-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+  padding: 4px;
+  align-content: start;
+}
+
+.overview-card {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--ui-border);
+  cursor: pointer;
+  background: #000;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.overview-card:hover {
+  border-color: var(--ui-accent);
+  transform: translateY(-2px);
+}
+
+.overview-card.active {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+}
+
+.overview-thumb-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform-origin: top left;
+  background: var(--slide-bg, #ffffff);
+  color: var(--slide-fg, #1e293b);
+  font-family: var(--slide-font, sans-serif);
+  pointer-events: none;
+}
+
+.overview-card-num {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  background: rgba(15, 23, 42, 0.8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   Print / Export PDF Container
+   ========================================================================== */
+
+.print-container {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 0;
+  }
+
+  html, body {
+    height: auto !important;
+    width: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .toolbar,
+  .workspace,
+  .overview-modal,
+  .drop-overlay {
+    display: none !important;
+  }
+
+  .print-container {
+    display: block !important;
+  }
+
+  .print-slide {
+    width: 100vw;
+    height: 100vh;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+    position: relative;
+    background: var(--slide-bg, #ffffff);
+    color: var(--slide-fg, #1e293b);
+    font-family: var(--slide-font, sans-serif);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-slide:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .print-slide .slide-content {
+    font-size: 20pt;
+    padding: 48pt 64pt;
+  }
+}
+
+/* Responsive adjustments for smaller viewports */
+@media (max-width: 900px) {
+  .workspace {
+    flex-direction: column;
+  }
+  .editor-pane {
+    width: 100%;
+    max-width: 100%;
+    height: 40%;
+    border-right: none;
+    border-bottom: 1px solid var(--ui-border);
+  }
+  .stage-pane {
+    height: 60%;
+  }
+  .hide-sm {
+    display: none;
+  }
+}
