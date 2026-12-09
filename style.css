@@ -475,6 +475,37 @@ html, body {
   margin: 0.8em 0;
 }
 
+/* Layout Utilities */
+.slide-content .slide-center {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-content .lead {
+  font-size: 1.25em;
+  color: var(--slide-muted);
+}
+
+.slide-content .cols-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: start;
+  width: 100%;
+  margin: 0.4em 0;
+}
+
+.slide-content .callout {
+  padding: 28px 36px;
+  border-radius: 14px;
+  background: var(--slide-accent-soft);
+  border: 2px solid var(--slide-accent);
+  margin: 0.5em 0;
+}
+
 /* ==========================================================================
    Stage HUD: Progress Bar, Page Number, Floating Controls, Blackout
    ========================================================================== */
